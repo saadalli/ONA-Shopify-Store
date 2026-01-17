@@ -1,0 +1,632 @@
+{% if section.blocks.size > 1 %}
+  {% capture controls %}
+    {%- render 'slideshow-controls',
+      style: section.settings.slideshow_controls_style,
+      autoplay: section.settings.autoplay,
+      item_count: section.blocks.size,
+      show_arrows: false,
+      arrows_on_media: true,
+      controls_on_media: true,
+      pagination_position: 'center',
+      icon_style: section.settings.icons_style
+    -%}
+  {% endcapture %}
+{% endif %}
+
+{% capture slides %}
+  {% for block in section.blocks %}
+    <div class="slideshow-slide" {{ block.shopify_attributes }}>
+      {%- liquid
+        assign desktop_image = block.settings.image
+        assign mobile_image = block.settings.mobile_image
+        
+        if mobile_image == blank
+          assign mobile_image = desktop_image
+        endif
+
+        assign content_position_desktop = block.settings.content_position_desktop
+        assign content_position_mobile = block.settings.content_position_mobile
+        assign text_alignment = block.settings.text_alignment
+        assign text_alignment_mobile = block.settings.text_alignment_mobile
+      -%}
+
+      <div class="slideshow-slide-media">
+        {%- if desktop_image != blank -%}
+          <picture>
+            {%- if mobile_image != blank -%}
+              <source 
+                media="(max-width: 749px)" 
+                srcset="{{ mobile_image | image_url: width: 750 }} 750w,
+                        {{ mobile_image | image_url: width: 1100 }} 1100w"
+              >
+            {%- endif -%}
+            <img
+              src="{{ desktop_image | image_url: width: 1500 }}"
+              srcset="{{ desktop_image | image_url: width: 750 }} 750w,
+                      {{ desktop_image | image_url: width: 1100 }} 1100w,
+                      {{ desktop_image | image_url: width: 1500 }} 1500w,
+                      {{ desktop_image | image_url: width: 1780 }} 1780w,
+                      {{ desktop_image | image_url: width: 2000 }} 2000w,
+                      {{ desktop_image | image_url: width: 3000 }} 3000w"
+              sizes="100vw"
+              alt="{{ desktop_image.alt | escape }}"
+              loading="lazy"
+              width="{{ desktop_image.width }}"
+              height="{{ desktop_image.height }}"
+            >
+          </picture>
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+
+        {%- if block.settings.show_overlay -%}
+          <div 
+            class="slideshow-slide-overlay" 
+            style="background-color: {{ block.settings.overlay_color }}; opacity: {{ block.settings.overlay_opacity | divided_by: 100.0 }};"
+          ></div>
+        {%- endif -%}
+      </div>
+
+      <div 
+        class="slideshow-slide-content slideshow-slide-content--{{ content_position_desktop }} slideshow-slide-content--mobile-{{ content_position_mobile }} text-{{ text_alignment }} text-mobile-{{ text_alignment_mobile }}"
+        style="--content-max-width: {{ block.settings.content_max_width }}%;"
+      >
+        <div class="slideshow-slide-content-inner">
+          {%- if block.settings.heading != blank -%}
+            <h2 
+              class="slideshow-heading"
+              style="
+                color: {{ block.settings.heading_color }};
+                font-size: {{ block.settings.heading_size }}px;
+              "
+            >
+              {{ block.settings.heading }}
+            </h2>
+          {%- endif -%}
+
+          {%- if block.settings.subheading != blank -%}
+            <div 
+              class="slideshow-subheading rte"
+              style="
+                color: {{ block.settings.text_color }};
+                font-size: {{ block.settings.text_size }}px;
+              "
+            >
+              {{ block.settings.subheading }}
+            </div>
+          {%- endif -%}
+
+          {%- if block.settings.button_label != blank -%}
+            <div class="slideshow-button-wrapper button-alignment-{{ block.settings.button_alignment }} button-alignment-mobile-{{ block.settings.button_alignment_mobile }}">
+              <a 
+                href="{{ block.settings.button_link }}" 
+                class="button button--{{ block.settings.button_style }}"
+                style="margin-top: {{ block.settings.button_spacing }}px;"
+              >
+                {{ block.settings.button_label }}
+              </a>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+{% endcapture %}
+
+{% liquid
+  assign slideshow_class = 'slideshow--single-media'
+  if section.blocks.size > 1
+    assign slideshow_class = ''
+  endif
+
+  assign show_arrows = true
+  if section.settings.icons_style == 'none' or section.blocks.size <= 1
+    assign show_arrows = false
+  endif
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="spacing-style section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} disable-section-top-offset"
+  style="{% render 'spacing-padding', settings: section.settings %}"
+>
+  {% render 'slideshow',
+    class: slideshow_class,
+    controls: controls,
+    show_arrows: show_arrows,
+    icon_style: section.settings.icons_style,
+    autoplay: section.settings.autoplay,
+    autoplay_speed: section.settings.autoplay_speed,
+    slides: slides,
+    slide_count: section.blocks.size,
+    slide_size: section.settings.slide_height
+  %}
+</div>
+
+{% stylesheet %}
+  .slideshow-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .slideshow-slide-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .slideshow-slide-media img,
+  .slideshow-slide-media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .slideshow-slide-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .slideshow-slide-content {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    padding: 40px 20px;
+    display: flex;
+    z-index: 2;
+  }
+
+  .slideshow-slide-content-inner {
+    max-width: var(--content-max-width);
+    width: 100%;
+  }
+
+  /* Desktop Content Positioning */
+  .slideshow-slide-content--top-left {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .slideshow-slide-content--top-center {
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .slideshow-slide-content--top-right {
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  .slideshow-slide-content--middle-left {
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .slideshow-slide-content--middle-center {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slideshow-slide-content--middle-right {
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .slideshow-slide-content--bottom-left {
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+
+  .slideshow-slide-content--bottom-center {
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .slideshow-slide-content--bottom-right {
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  /* Text Alignment */
+  .text-left {
+    text-align: left;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  /* Button Alignment */
+  .button-alignment-left {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .button-alignment-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  .button-alignment-right {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .slideshow-heading {
+    margin: 0 0 16px 0;
+    font-weight: bold;
+    line-height: 1.2;
+  }
+
+  .slideshow-subheading {
+    margin: 0 0 24px 0;
+    line-height: 1.5;
+  }
+
+  .slideshow-subheading p {
+    margin: 0;
+  }
+
+  /* Mobile Specific Styles */
+  @media screen and (max-width: 749px) {
+    .slideshow-slide-content {
+      padding: 30px 15px;
+    }
+
+    /* Mobile Content Positioning */
+    .slideshow-slide-content--mobile-top-left {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .slideshow-slide-content--mobile-top-center {
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .slideshow-slide-content--mobile-top-right {
+      align-items: flex-start;
+      justify-content: flex-end;
+    }
+
+    .slideshow-slide-content--mobile-middle-left {
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .slideshow-slide-content--mobile-middle-center {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slideshow-slide-content--mobile-middle-right {
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .slideshow-slide-content--mobile-bottom-left {
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+
+    .slideshow-slide-content--mobile-bottom-center {
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .slideshow-slide-content--mobile-bottom-right {
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    /* Mobile Text Alignment */
+    .text-mobile-left {
+      text-align: left;
+    }
+
+    .text-mobile-center {
+      text-align: center;
+    }
+
+    .text-mobile-right {
+      text-align: right;
+    }
+
+    /* Mobile Button Alignment */
+    .button-alignment-mobile-left {
+      justify-content: flex-start;
+    }
+
+    .button-alignment-mobile-center {
+      justify-content: center;
+    }
+
+    .button-alignment-mobile-right {
+      justify-content: flex-end;
+    }
+
+    .slideshow-heading {
+      font-size: 28px !important;
+      margin-bottom: 12px;
+    }
+
+    .slideshow-subheading {
+      font-size: 14px !important;
+      margin-bottom: 20px;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .slideshow-slide-content {
+      padding: 60px 40px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.slideshow",
+  "class": "container-background-image",
+  "blocks": [
+    {
+      "type": "_slide"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "icons_style",
+      "label": "t:settings.navigation",
+      "options": [
+        {
+          "value": "arrow",
+          "label": "t:options.arrows"
+        },
+        {
+          "value": "chevron",
+          "label": "t:options.chevrons"
+        },
+        {
+          "value": "arrows_large",
+          "label": "t:options.large_arrows"
+        },
+        {
+          "value": "chevron_large",
+          "label": "t:options.large_chevrons"
+        },
+        {
+          "value": "none",
+          "label": "t:options.none"
+        }
+      ],
+      "default": "arrows_large"
+    },
+    {
+      "type": "select",
+      "id": "slideshow_controls_style",
+      "label": "t:settings.pagination",
+      "options": [
+        {
+          "value": "dots",
+          "label": "t:options.dots"
+        },
+        {
+          "value": "counter",
+          "label": "t:options.counter"
+        }
+      ],
+      "default": "dots"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:settings.auto_rotate_slides",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "t:settings.speed",
+      "min": 3,
+      "max": 7,
+      "step": 1,
+      "unit": "s",
+      "default": 4,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.size"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "full-width"
+    },
+    {
+      "type": "select",
+      "id": "slide_height",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:options.auto"
+        },
+        {
+          "value": "small",
+          "label": "t:options.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.large"
+        }
+      ],
+      "default": "medium",
+      "label": "t:settings.height"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.slideshow",
+      "category": "t:categories.banners",
+      "blocks": {
+        "slide_1": {
+          "type": "_slide",
+          "settings": {
+            "horizontal_alignment_flex_direction_column": "center"
+          },
+          "blocks": {
+            "group": {
+              "type": "group",
+              "settings": {
+                "horizontal_alignment_flex_direction_column": "center",
+                "width": "custom",
+                "custom_width": 50,
+                "width_mobile": "custom",
+                "inherit_color_scheme": false,
+                "color_scheme": "scheme-6",
+                "custom_width_mobile": 85,
+                "padding-inline-start": 48,
+                "padding-inline-end": 48,
+                "padding-block-start": 48,
+                "padding-block-end": 48
+              },
+              "blocks": {
+                "heading": {
+                  "type": "text",
+                  "settings": {
+                    "text": "t:html_defaults.new_arrivals_h2"
+                  }
+                },
+                "text": {
+                  "type": "text",
+                  "settings": {
+                    "text": "t:html_defaults.latest_products",
+                    "padding-block-end": 20
+                  }
+                },
+                "button": {
+                  "type": "button",
+                  "settings": {
+                    "label": "t:text_defaults.shop_now_button_label",
+                    "link": "shopify://collections/all"
+                  }
+                }
+              },
+              "block_order": ["heading", "text", "button"]
+            }
+          },
+          "block_order": ["group"]
+        },
+        "slide_2": {
+          "type": "_slide",
+          "settings": {
+            "horizontal_alignment_flex_direction_column": "center"
+          },
+          "blocks": {
+            "group": {
+              "type": "group",
+              "settings": {
+                "horizontal_alignment_flex_direction_column": "center",
+                "width": "custom",
+                "custom_width": 50,
+                "width_mobile": "custom",
+                "inherit_color_scheme": false,
+                "color_scheme": "scheme-6",
+                "custom_width_mobile": 85,
+                "padding-inline-start": 48,
+                "padding-inline-end": 48,
+                "padding-block-start": 48,
+                "padding-block-end": 48
+              },
+              "blocks": {
+                "heading": {
+                  "type": "text",
+                  "settings": {
+                    "text": "t:html_defaults.bestseller_h2"
+                  }
+                },
+                "text": {
+                  "type": "text",
+                  "settings": {
+                    "text": "t:html_defaults.discover_bestsellers",
+                    "padding-block-end": 20
+                  }
+                },
+                "button": {
+                  "type": "button",
+                  "settings": {
+                    "label": "t:text_defaults.shop_now_button_label",
+                    "link": "shopify://collections/all"
+                  }
+                }
+              },
+              "block_order": ["heading", "text", "button"]
+            }
+          },
+          "block_order": ["group"]
+        }
+      },
+      "block_order": ["slide_1", "slide_2"]
+    }
+  ]
+}
+{% endschema %}

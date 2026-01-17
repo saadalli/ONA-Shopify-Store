@@ -1,0 +1,549 @@
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}"
+>
+  <div
+    class="icon-features-wrapper spacing-style"
+    style="
+      {%  render 'spacing-style', settings: section.settings %}
+      {% if section.settings.background_type == 'image' and section.settings.background_image != blank %}
+        background-image: url('{{ section.settings.background_image | image_url: width: 2000 }}');
+        background-size: {{ section.settings.bg_image_size }};
+        background-position: {{ section.settings.bg_image_position }};
+        background-repeat: no-repeat;
+      {% elsif section.settings.background_type == 'color' %}
+        background-color: {{ section.settings.background_color }};
+      {% endif %}
+    "
+  >
+    <div 
+      class="icon-features-content-box"
+      style="
+        background-color: {{ section.settings.container_bg_color }};
+        border-radius: {{ section.settings.container_border_radius }}px;
+        padding: {{ section.settings.container_padding }}px;
+        {% if section.settings.container_shadow %}
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        {% endif %}
+      "
+    >
+      <div class="icon-features-container" style="--features-gap: {{ section.settings.items_gap }}px;">
+        {% for block in section.blocks %}
+          <div class="icon-feature-item" {{ block.shopify_attributes }}>
+            {% if block.settings.icon != blank or block.settings.icon_svg != blank %}
+              <div 
+                class="icon-container icon-container--{{ block.settings.icon_container_style }}"
+                style="
+                  {% if block.settings.icon_container_style == 'circle' or block.settings.icon_container_style == 'square' %}
+                    background-color: {{ block.settings.icon_bg_color }};
+                    border: {{ block.settings.icon_border_width }}px solid {{ block.settings.icon_border_color }};
+                  {% endif %}
+                  width: {{ block.settings.icon_size }}px;
+                  height: {{ block.settings.icon_size }}px;
+                "
+              >
+                {% if block.settings.icon_svg != blank %}
+                  <div class="custom-icon" style="color: {{ block.settings.icon_color }}; width: {{ block.settings.icon_inner_size }}px; height: {{ block.settings.icon_inner_size }}px;">
+                    {{ block.settings.icon_svg }}
+                  </div>
+                {% elsif block.settings.icon != blank %}
+                  <img 
+                    src="{{ block.settings.icon | image_url: width: 200 }}"
+                    alt="{{ block.settings.heading | escape }}"
+                    loading="lazy"
+                    width="{{ block.settings.icon_inner_size }}"
+                    height="{{ block.settings.icon_inner_size }}"
+                  >
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if block.settings.heading != blank %}
+              <h3 
+                class="feature-heading" 
+                style="color: {{ block.settings.heading_color }}; font-size: {{ block.settings.heading_size }}px;"
+              >
+                {{ block.settings.heading }}
+              </h3>
+            {% endif %}
+
+            {% if block.settings.description != blank %}
+              <div 
+                class="feature-description rte" 
+                style="color: {{ block.settings.text_color }}; font-size: {{ block.settings.text_size }}px;"
+              >
+                {{ block.settings.description }}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .icon-features-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .icon-features-content-box {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .icon-features-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--features-gap);
+  }
+
+  @media screen and (min-width: 750px) {
+    .icon-features-container {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .icon-features-container {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .icon-feature-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-container--circle {
+    border-radius: 50%;
+  }
+
+  .icon-container--square {
+    border-radius: 8px;
+  }
+
+  .icon-container--none {
+    background: transparent;
+    border: none;
+  }
+
+  .icon-container img,
+  .custom-icon {
+    object-fit: contain;
+  }
+
+  .custom-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .custom-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .feature-heading {
+    margin: 0;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+
+  .feature-description {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .feature-description p {
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Icon Features",
+  "class": "section-wrapper",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Background Settings"
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Background type",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "color",
+          "label": "Color"
+        },
+        {
+          "value": "image",
+          "label": "Image"
+        }
+      ],
+      "default": "color"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#FFF8DC",
+      "info": "Outer background color"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "select",
+      "id": "bg_image_size",
+      "label": "Background image size",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        },
+        {
+          "value": "auto",
+          "label": "Auto"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "bg_image_position",
+      "label": "Background image position",
+      "options": [
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "top center",
+          "label": "Top"
+        },
+        {
+          "value": "bottom center",
+          "label": "Bottom"
+        }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "header",
+      "content": "White Container Box"
+    },
+    {
+      "type": "color",
+      "id": "container_bg_color",
+      "label": "Container background color",
+      "default": "#FFFFFF",
+      "info": "White box that wraps all features"
+    },
+    {
+      "type": "range",
+      "id": "container_border_radius",
+      "label": "Container corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "container_padding",
+      "label": "Container padding",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "checkbox",
+      "id": "container_shadow",
+      "label": "Show container shadow",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "items_gap",
+      "label": "Gap between items",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Icon Settings"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon image",
+          "info": "Upload icon as image (PNG/SVG)"
+        },
+        {
+          "type": "html",
+          "id": "icon_svg",
+          "label": "OR paste SVG code",
+          "info": "Paste SVG code here instead of uploading image"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon container size",
+          "min": 40,
+          "max": 200,
+          "step": 5,
+          "unit": "px",
+          "default": 100
+        },
+        {
+          "type": "range",
+          "id": "icon_inner_size",
+          "label": "Icon inner size",
+          "min": 20,
+          "max": 150,
+          "step": 5,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon color (for SVG)",
+          "default": "#C41E3A"
+        },
+        {
+          "type": "header",
+          "content": "Icon Container"
+        },
+        {
+          "type": "select",
+          "id": "icon_container_style",
+          "label": "Container style",
+          "options": [
+            {
+              "value": "none",
+              "label": "No container"
+            },
+            {
+              "value": "circle",
+              "label": "Circle"
+            },
+            {
+              "value": "square",
+              "label": "Rounded square"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "color",
+          "id": "icon_bg_color",
+          "label": "Container background color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "icon_border_color",
+          "label": "Container border color",
+          "default": "#C41E3A"
+        },
+        {
+          "type": "range",
+          "id": "icon_border_width",
+          "label": "Container border width",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Text Content"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Feature Heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "label": "Heading size",
+          "min": 14,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "default": 24
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#000000"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Feature description goes here</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Description size",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Description color",
+          "default": "#333333"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon Features",
+      "category": "Custom",
+      "settings": {
+        "background_type": "color",
+        "background_color": "#FFF8DC",
+        "container_bg_color": "#FFFFFF",
+        "container_border_radius": 20,
+        "container_padding": 60,
+        "container_shadow": true,
+        "items_gap": 40,
+        "padding-block-start": 52,
+        "padding-block-end": 52
+      },
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path><polyline points='14 2 14 8 20 8'></polyline><path d='M12 18v-6'></path><path d='m9 15 3 3 3-3'></path></svg>",
+            "heading": "Visible Results",
+            "description": "<p>See the difference instantly - sparkling clean surfaces</p>",
+            "icon_container_style": "none",
+            "icon_color": "#C41E3A"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path><polyline points='22 4 12 14.01 9 11.01'></polyline></svg>",
+            "heading": "Scientifically Proven",
+            "description": "<p>Advanced cleaning technology that works on toughest stains</p>",
+            "icon_container_style": "none",
+            "icon_color": "#C41E3A"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>",
+            "heading": "Complete Home Care",
+            "description": "<p>From floors to fixtures, one trusted brand</p>",
+            "icon_container_style": "none",
+            "icon_color": "#C41E3A"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

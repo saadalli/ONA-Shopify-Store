@@ -1,0 +1,1051 @@
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}"
+>
+  <div
+    class="icon-features-wrapper spacing-style"
+    style="
+      {%  render 'spacing-style', settings: section.settings %}
+      {% if section.settings.background_type == 'image' and section.settings.background_image != blank %}
+        background-image: url('{{ section.settings.background_image | image_url: width: 2000 }}');
+        background-size: {{ section.settings.bg_image_size }};
+        background-position: {{ section.settings.bg_image_position }};
+        background-repeat: no-repeat;
+      {% elsif section.settings.background_type == 'color' %}
+        background-color: {{ section.settings.background_color }};
+      {% endif %}
+    "
+  >
+    <div 
+      class="icon-features-content-box"
+      style="
+        {% if section.settings.show_container %}
+          background-color: {{ section.settings.container_bg_color }};
+          border-radius: {{ section.settings.container_border_radius }}px;
+          padding: {{ section.settings.container_padding }}px;
+          {% if section.settings.container_shadow %}
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+          {% endif %}
+        {% else %}
+          background-color: transparent;
+          padding: 0;
+        {% endif %}
+      "
+    >
+      {% comment %} Heading Section {% endcomment %}
+      {% if section.settings.heading != blank or section.settings.description != blank %}
+        <div class="icon-features-header" style="margin-bottom: {{ section.settings.header_margin_bottom }}px;">
+          {% if section.settings.heading != blank %}
+            <h2 
+              class="section-heading"
+              style="
+                color: {{ section.settings.heading_color }};
+                font-size: {{ section.settings.heading_size }}px;
+                text-align: {{ section.settings.heading_alignment }};
+                margin-bottom: {{ section.settings.heading_spacing }}px;
+                font-weight: {{ section.settings.heading_weight }};
+              "
+            >
+              {{ section.settings.heading }}
+            </h2>
+          {% endif %}
+
+          {% if section.settings.description != blank %}
+            <div 
+              class="section-description rte"
+              style="
+                color: {{ section.settings.description_color }};
+                font-size: {{ section.settings.description_size }}px;
+                text-align: {{ section.settings.heading_alignment }};
+                max-width: {{ section.settings.description_max_width }}px;
+                margin: 0 auto;
+              "
+            >
+              {{ section.settings.description }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% comment %} Features Grid {% endcomment %}
+      <div class="icon-features-container" style="--features-gap: {{ section.settings.items_gap }}px;">
+        {% for block in section.blocks %}
+          <div class="icon-feature-item" {{ block.shopify_attributes }}>
+            {% if block.settings.icon != blank or block.settings.icon_svg != blank %}
+              <div 
+                class="icon-container icon-container--{{ block.settings.icon_container_style }}"
+                style="
+                  {% if block.settings.icon_container_style == 'circle' or block.settings.icon_container_style == 'square' %}
+                    background-color: {{ block.settings.icon_bg_color }};
+                    border: {{ block.settings.icon_border_width }}px solid {{ block.settings.icon_border_color }};
+                  {% endif %}
+                  width: {{ block.settings.icon_size }}px;
+                  height: {{ block.settings.icon_size }}px;
+                "
+              >
+                {% if block.settings.icon_svg != blank %}
+                  <div class="custom-icon" style="color: {{ block.settings.icon_color }}; width: {{ block.settings.icon_inner_size }}px; height: {{ block.settings.icon_inner_size }}px;">
+                    {{ block.settings.icon_svg }}
+                  </div>
+                {% elsif block.settings.icon != blank %}
+                  <img 
+                    src="{{ block.settings.icon | image_url: width: 200 }}"
+                    alt="{{ block.settings.heading | escape }}"
+                    loading="lazy"
+                    width="{{ block.settings.icon_inner_size }}"
+                    height="{{ block.settings.icon_inner_size }}"
+                  >
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if block.settings.heading != blank %}
+              <h3 
+                class="feature-heading" 
+                style="color: {{ block.settings.heading_color }}; font-size: {{ block.settings.heading_size }}px;"
+              >
+                {{ block.settings.heading }}
+              </h3>
+            {% endif %}
+
+            {% if block.settings.description != blank %}
+              <div 
+                class="feature-description rte" 
+                style="color: {{ block.settings.text_color }}; font-size: {{ block.settings.text_size }}px;"
+              >
+                {{ block.settings.description }}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {% comment %} CTA Button {% endcomment %}
+      {% if section.settings.show_cta and section.settings.cta_text != blank %}
+        <div class="icon-features-cta" style="margin-top: {{ section.settings.cta_margin_top }}px;">
+          <a 
+            href="{{ section.settings.cta_link }}" 
+            class="button button--{{ section.settings.cta_style }}"
+            style="
+              background-color: {{ section.settings.cta_bg_color }};
+              color: {{ section.settings.cta_text_color }};
+              font-size: {{ section.settings.cta_text_size }}px;
+              padding: {{ section.settings.cta_padding_vertical }}px {{ section.settings.cta_padding_horizontal }}px;
+              border-radius: {{ section.settings.cta_border_radius }}px !important;
+              {% if section.settings.cta_border_width > 0 %}
+                border: {{ section.settings.cta_border_width }}px solid {{ section.settings.cta_border_color }};
+              {% else %}
+                border: none;
+              {% endif %}
+            "
+          >
+            {{ section.settings.cta_text }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .icon-features-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .icon-features-content-box {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .icon-features-header {
+    text-align: center;
+  }
+
+  .section-heading {
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .section-description {
+    line-height: 1.6;
+  }
+
+  .section-description p {
+    margin: 0;
+  }
+
+  .icon-features-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--features-gap);
+  }
+
+  @media screen and (min-width: 750px) {
+    .icon-features-container {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .icon-features-container {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .icon-feature-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .icon-container--circle {
+    border-radius: 50%;
+  }
+
+  .icon-container--square {
+    border-radius: 8px;
+  }
+
+  .icon-container--none {
+    background: transparent;
+    border: none;
+  }
+
+  .icon-container img,
+  .custom-icon {
+    object-fit: contain;
+  }
+
+  .custom-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .custom-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .feature-heading {
+    margin: 0;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+
+  .feature-description {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .feature-description p {
+    margin: 0;
+  }
+
+  .icon-features-cta {
+    text-align: center;
+  }
+
+  .button {
+    display: inline-block;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-weight: 600;
+    line-height: 1;
+    border: none;
+  }
+
+  .button:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+
+  .button--primary {
+    /* Primary style */
+  }
+
+  .button--secondary {
+    background-color: transparent !important;
+  }
+
+  /* MOBILE OPTIMIZATIONS */
+  @media screen and (max-width: 749px) {
+    .icon-features-wrapper .spacing-style {
+      padding-top: 30px !important;
+      padding-bottom: 30px !important;
+    }
+
+    .icon-features-content-box {
+      padding: {{ section.settings.mobile_container_padding }}px 20px !important;
+    }
+
+    .icon-features-header {
+      margin-bottom: 30px !important;
+    }
+
+    .section-heading {
+      font-size: {{ section.settings.mobile_heading_size }}px !important;
+      line-height: 1.1 !important;
+      margin-bottom: 12px !important;
+    }
+
+    .section-description {
+      font-size: {{ section.settings.mobile_description_size }}px !important;
+      line-height: 1.5 !important;
+      padding: 0 10px;
+    }
+
+    .icon-features-container {
+      gap: {{ section.settings.mobile_items_gap }}px !important;
+    }
+
+    .icon-feature-item {
+      gap: 12px !important;
+    }
+
+    .icon-container {
+      width: 60px !important;
+      height: 60px !important;
+    }
+
+    .custom-icon {
+      width: 40px !important;
+      height: 40px !important;
+    }
+
+    .feature-heading {
+      font-size: 18px !important;
+    }
+
+    .feature-description {
+      font-size: 13px !important;
+      line-height: 1.4 !important;
+    }
+
+    .icon-features-cta {
+      margin-top: 30px !important;
+    }
+
+    .button {
+      font-size: 14px !important;
+      padding: 12px 32px !important;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Icon Features",
+  "class": "section-wrapper",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "⭐ HEADING & DESCRIPTION"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Clean smart. Save more.",
+      "info": "Main heading above features"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#C41E3A"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra Bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "label": "Space below heading",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Fast-acting formula cuts through heavy cooking oil, masala, and grease instantly. Saves time and effort every day.</p>",
+      "info": "Subtitle/description below heading"
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "description_max_width",
+      "label": "Description max width",
+      "min": 400,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "default": 800,
+      "info": "Maximum width for description text"
+    },
+    {
+      "type": "range",
+      "id": "header_margin_bottom",
+      "label": "Space below header section",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "🎯 CALL TO ACTION BUTTON"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cta",
+      "label": "Show CTA button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "cta_style",
+      "label": "Button style",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary (Filled)"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary (Outline)"
+        }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "Button background color",
+      "default": "#C41E3A"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "cta_border_color",
+      "label": "Button border color",
+      "default": "#C41E3A",
+      "info": "Only visible when border width > 0"
+    },
+    {
+      "type": "range",
+      "id": "cta_border_width",
+      "label": "Button border width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "cta_text_size",
+      "label": "Button text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "cta_padding_vertical",
+      "label": "Button vertical padding",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "cta_padding_horizontal",
+      "label": "Button horizontal padding",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "cta_border_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "cta_margin_top",
+      "label": "Space above button",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "📱 MOBILE ADJUSTMENTS"
+    },
+    {
+      "type": "paragraph",
+      "content": "Control how the section appears on mobile devices (under 750px width)"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32,
+      "info": "Heading size on mobile screens"
+    },
+    {
+      "type": "range",
+      "id": "mobile_description_size",
+      "label": "Mobile description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14,
+      "info": "Description text size on mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_container_padding",
+      "label": "Mobile container padding",
+      "min": 15,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30,
+      "info": "Padding inside container on mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_items_gap",
+      "label": "Mobile gap between features",
+      "min": 15,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30,
+      "info": "Space between feature items on mobile"
+    },
+    {
+      "type": "header",
+      "content": "📐 SECTION SETTINGS"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "🎨 BACKGROUND SETTINGS"
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Background type",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "color",
+          "label": "Color"
+        },
+        {
+          "value": "image",
+          "label": "Image"
+        }
+      ],
+      "default": "color"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#FFF8DC",
+      "info": "Outer background color"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background image"
+    },
+    {
+      "type": "select",
+      "id": "bg_image_size",
+      "label": "Background image size",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        },
+        {
+          "value": "auto",
+          "label": "Auto"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "bg_image_position",
+      "label": "Background image position",
+      "options": [
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "top center",
+          "label": "Top"
+        },
+        {
+          "value": "bottom center",
+          "label": "Bottom"
+        }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "header",
+      "content": "📦 WHITE CONTAINER BOX"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_container",
+      "label": "Show white container box",
+      "info": "Turn off to display content directly on background without white box",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "container_bg_color",
+      "label": "Container background color",
+      "default": "#FFFFFF",
+      "info": "White box that wraps all content"
+    },
+    {
+      "type": "range",
+      "id": "container_border_radius",
+      "label": "Container corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "container_padding",
+      "label": "Container padding",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "checkbox",
+      "id": "container_shadow",
+      "label": "Show container shadow",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "📏 LAYOUT"
+    },
+    {
+      "type": "range",
+      "id": "items_gap",
+      "label": "Gap between features",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "📍 PADDING"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Icon Settings"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon image",
+          "info": "Upload icon as image (PNG/SVG)"
+        },
+        {
+          "type": "html",
+          "id": "icon_svg",
+          "label": "OR paste SVG code",
+          "info": "Paste SVG code here instead of uploading image"
+        },
+        {
+          "type": "range",
+          "id": "icon_size",
+          "label": "Icon container size",
+          "min": 40,
+          "max": 200,
+          "step": 5,
+          "unit": "px",
+          "default": 100
+        },
+        {
+          "type": "range",
+          "id": "icon_inner_size",
+          "label": "Icon inner size",
+          "min": 20,
+          "max": 150,
+          "step": 5,
+          "unit": "px",
+          "default": 60
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon color (for SVG)",
+          "default": "#C41E3A"
+        },
+        {
+          "type": "header",
+          "content": "Icon Container"
+        },
+        {
+          "type": "select",
+          "id": "icon_container_style",
+          "label": "Container style",
+          "options": [
+            {
+              "value": "none",
+              "label": "No container"
+            },
+            {
+              "value": "circle",
+              "label": "Circle"
+            },
+            {
+              "value": "square",
+              "label": "Rounded square"
+            }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "color",
+          "id": "icon_bg_color",
+          "label": "Container background color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "icon_border_color",
+          "label": "Container border color",
+          "default": "#C41E3A"
+        },
+        {
+          "type": "range",
+          "id": "icon_border_width",
+          "label": "Container border width",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Text Content"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Feature Heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_size",
+          "label": "Heading size",
+          "min": 14,
+          "max": 48,
+          "step": 1,
+          "unit": "px",
+          "default": 24
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#000000"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Feature description goes here</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Description size",
+          "min": 12,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 14
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Description color",
+          "default": "#333333"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon Features",
+      "category": "Custom",
+      "settings": {
+        "heading": "Clean smart. Save more.",
+        "heading_size": 48,
+        "heading_color": "#C41E3A",
+        "heading_weight": "700",
+        "heading_alignment": "center",
+        "description": "<p>Fast-acting formula cuts through heavy cooking oil, masala, and grease instantly. Saves time and effort every day.</p>",
+        "description_size": 18,
+        "description_color": "#000000",
+        "description_max_width": 800,
+        "show_cta": true,
+        "cta_text": "Shop Now",
+        "cta_bg_color": "#C41E3A",
+        "cta_text_color": "#FFFFFF",
+        "cta_text_size": 16,
+        "cta_padding_vertical": 16,
+        "cta_padding_horizontal": 48,
+        "cta_border_radius": 30,
+        "mobile_heading_size": 32,
+        "mobile_description_size": 14,
+        "mobile_container_padding": 30,
+        "mobile_items_gap": 30,
+        "background_type": "color",
+        "background_color": "#F5F3FF",
+        "show_container": false,
+        "container_bg_color": "#FFFFFF",
+        "container_border_radius": 20,
+        "container_padding": 60,
+        "container_shadow": true,
+        "items_gap": 40,
+        "padding-block-start": 52,
+        "padding-block-end": 52
+      },
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path><polyline points='14 2 14 8 20 8'></polyline><path d='M12 18v-6'></path><path d='m9 15 3 3 3-3'></path></svg>",
+            "heading": "Visible Results",
+            "description": "<p>See the difference instantly - sparkling clean surfaces</p>",
+            "icon_container_style": "none",
+            "icon_color": "#C41E3A",
+            "heading_color": "#000000"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'></path><polyline points='22 4 12 14.01 9 11.01'></polyline></svg>",
+            "heading": "Scientifically Proven",
+            "description": "<p>Advanced cleaning technology that works on toughest stains</p>",
+            "icon_container_style": "none",
+            "icon_color": "#C41E3A",
+            "heading_color": "#000000"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>",
+            "heading": "Complete Home Care",
+            "description": "<p>From floors to fixtures, one trusted brand</p>",
+            "icon_container_style": "none",
+            "icon_color": "#C41E3A",
+            "heading_color": "#000000"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
